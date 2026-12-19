@@ -6,3 +6,5 @@
 @media(max-width:380px){.wrap{width:calc(100% - 24px)}.control,.menu{padding:7px 9px}.controls{gap:4px}.patient-art img{height:230px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media(min-width:801px){.hero-visual{left:43%}.hero-visual img{object-position:0% 50%}.hero:after{background:linear-gradient(90deg,#111315 0%,#111315 30%,rgba(17,19,21,.93) 40%,rgba(17,19,21,.17) 63%,transparent 83%),linear-gradient(0deg,rgba(17,19,21,.64),transparent 30%)}}
+
+.brand-symbol{width:44px;height:44px;object-fit:contain;display:block;flex:none}@media(max-width:800px){.brand-symbol{width:36px;height:36px}.brand{gap:7px}}@media(max-width:380px){.brand-symbol{width:30px;height:30px}.brand{gap:5px}}
