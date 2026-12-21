@@ -8,3 +8,18 @@ const dlg=q('#lightbox');if(dlg){document.querySelectorAll('[data-gallery]').for
 if('IntersectionObserver'in window){const io=new IntersectionObserver(items=>items.forEach(i=>i.target.classList.toggle('in-view',i.isIntersecting)),{threshold:.35});document.querySelectorAll('.rail').forEach(x=>io.observe(x))}
 const form=q('#support-form');if(form){function message(){return [...new FormData(form)].map(([k,v])=>k+': '+v).join('\n\n')}form.addEventListener('submit',e=>{e.preventDefault();location.href='mailto:vrlab.cys@gmail.com?subject='+encodeURIComponent('ASISTE XR · '+form.elements.category.value)+'&body='+encodeURIComponent(message())});q('#download-request').addEventListener('click',()=>{if(!form.reportValidity())return;const u=URL.createObjectURL(new Blob([message()],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='ASISTE-XR-support.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)})}
 })();
+
+(()=>{const hero=document.querySelector('.hero-xr');if(!hero)return;
+const stage=hero.querySelector('.xr-stage'),video=hero.querySelector('.xr-preview'),btn=hero.querySelector('.xr-motion'),label=btn.querySelector('.xr-motion-label'),icon=btn.querySelector('.xr-motion-icon');
+const en=document.documentElement.lang==='en',reduce=matchMedia('(prefers-reduced-motion: reduce)'),pointer=matchMedia('(pointer:fine)'),mobile=matchMedia('(max-width:800px)');
+let active=!reduce.matches&&!mobile.matches,visible=true,failed=false;
+let started=false;
+function sync(){const running=active&&!failed;hero.classList.toggle('motion-off',!running);btn.setAttribute('aria-pressed',String(running));label.textContent=running?(en?'Pause animation':'Pausar animación'):(en?'Play animation':'Activar animación');icon.textContent=running?'Ⅱ':'▶';if(!running||!visible||document.hidden){video.pause();if(!running)stage.classList.remove('is-playing');return}if(!started){video.src=video.dataset.src;started=true}const promise=video.play();if(promise)promise.catch(()=>{if(active&&visible&&!document.hidden&&video.error){failed=true;sync()}})}
+btn.hidden=false;btn.addEventListener('click',()=>{active=!active;failed=false;sync()});
+video.addEventListener('playing',()=>{if(active&&visible&&!document.hidden)stage.classList.add('is-playing')});
+video.addEventListener('error',()=>{if(started){failed=true;active=false;stage.classList.remove('is-playing');sync();btn.hidden=true}});
+if('IntersectionObserver'in window){new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()},{threshold:.1}).observe(hero)}
+document.addEventListener('visibilitychange',sync);
+const reduced=()=>{if(reduce.matches){active=false;sync()}};if(reduce.addEventListener)reduce.addEventListener('change',reduced);
+if(pointer.matches){let raf=0;hero.addEventListener('pointermove',e=>{if(!active||!visible||reduce.matches)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const r=hero.getBoundingClientRect();hero.style.setProperty('--mx',((e.clientX-r.left)/r.width-.5).toFixed(3));hero.style.setProperty('--my',((e.clientY-r.top)/r.height-.5).toFixed(3))})},{passive:true});hero.addEventListener('pointerleave',()=>{cancelAnimationFrame(raf);hero.style.setProperty('--mx','0');hero.style.setProperty('--my','0')})}sync();
+})();
